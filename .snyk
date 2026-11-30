@@ -1,0 +1,7 @@
+# Snyk (https://snyk.io) policy file
+version: v1.25.0
+# InsecureXmlParser false positive: tools/check_header.py parses only the repo-owned
+# assets/header.svg and rejects any DOCTYPE/ENTITY before parsing.
+exclude:
+  global:
+    - tools/check_header.py
