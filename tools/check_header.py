@@ -6,13 +6,16 @@ Run: python3 tools/check_header.py
 import os
 import re
 import sys
-import xml.etree.ElementTree as ET
+# Parses a repo-owned SVG only; DTDs/entities are rejected before parsing below.
+import xml.etree.ElementTree as ET  # nosemgrep: python.lang.security.use-defused-xml
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SVG = os.path.join(ROOT, "assets", "header.svg")
 README = os.path.join(ROOT, "README.md")
 
 src = open(SVG, encoding="utf-8").read()
+# No DTD means no entity expansion (XXE / billion laughs) for the stdlib parser.
+assert "<!DOCTYPE" not in src and "<!ENTITY" not in src, "header.svg must not declare a DTD"
 tree = ET.fromstring(src)  # raises on malformed XML, which is the main risk
 
 # GitHub proxies the SVG through camo, so anything active or externally
